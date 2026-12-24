@@ -1,8 +1,32 @@
-      - name: Build Windows Application
+name: DexOrgan Windows Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Ninja
+        run: choco install ninja -y
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build Application
         run: cmake --build build --target dexorgan-cli --parallel
 
-      - name: Upload Windows EXE
-        if: success()
+      - name: Upload EXE
         uses: actions/upload-artifact@v7
         with:
           name: DexOrgan-Windows-x64
