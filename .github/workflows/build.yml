@@ -1,12 +1,33 @@
-name: build
-on: [push, pull_request]
+name: Windows Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
 jobs:
   windows:
     runs-on: windows-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - run: cmake --preset windows-x64-release
-      - run: cmake --build --preset windows-x64-release
-      - run: ctest --preset windows-x64-release
-      - uses: actions/upload-artifact@v4
-        with: { name: dexorgan-cli-win-x64, path: build/windows-x64-release/Release/dexorgan-cli.exe }
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configure CMake
+        run: cmake --preset windows-x64-release
+
+      - name: Build
+        run: cmake --build --preset windows-x64-release --parallel
+
+      - name: Test
+        run: ctest --preset windows-x64-release --output-on-failure
+
+      - name: Upload Windows EXE
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: DexOrgan-Windows-x64
+          path: build/windows-x64-release/Release/dexorgan-cli.exe
+          if-no-files-found: error
